@@ -16,10 +16,12 @@ export XDG_CONFIG_HOME=$HOME/.config
 unset RUST_LOG
 
 # Setup Homebrew's environment variables
-if [ "$(arch)" = "arm64" ]; then
-  eval "$(/opt/homebrew/bin/brew shellenv zsh)"
-else
-	eval "$(/usr/local/bin/brew shellenv zsh)"
+if type brew &>/dev/null; then
+	if [ "$(arch)" = "arm64" ]; then
+		eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+	else
+		eval "$(/usr/local/bin/brew shellenv zsh)"
+	fi
 fi
 
 export REPO_PATH="$HOME/dev"
@@ -40,8 +42,10 @@ fi
 export PATH=./vendor/bin:$PATH
 
 # Rust toolchain (the traditional rustup install method does this automatically, but we're using Homebrew)
-if [[ -d "$(brew --prefix rustup)/bin" ]]; then
-  export PATH=$(brew --prefix rustup)/bin:$PATH
+if type brew &>/dev/null; then
+	if [[ -d "$(brew --prefix rustup)/bin" ]]; then
+		export PATH=$(brew --prefix rustup)/bin:$PATH
+	fi
 fi
 export PATH=$HOME/.cargo/bin:$PATH
 
@@ -121,7 +125,8 @@ fi
 
 # nvm
 export NVM_DIR="$HOME/.nvm"
-[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" # This loads nvm on Linux
+[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"  # This loads nvm on Mac
 [ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
 
 # Calypso dev performance
@@ -149,7 +154,9 @@ export DENO_INSTALL="$HOME/.deno"
 export PATH=$PATH:$DENO_INSTALL/bin
 
 # Python with no version suffix
-export PATH="$PATH:$(brew --prefix python)/libexec/bin"
+if type brew &>/dev/null; then
+	export PATH="$PATH:$(brew --prefix python)/libexec/bin"
+fi
 
 
 # Herd injected PHP binary.
