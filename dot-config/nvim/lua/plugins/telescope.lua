@@ -87,6 +87,7 @@ return {
 
 		-- Basic file finder, Ghostty maps Cmd+P to •`_´•p
 		vim.keymap.set("n", "•`_´•p", function() builtin.find_files { path_display = { "smart" } } end, {})
+		vim.keymap.set("n", "<M-p>", function() builtin.find_files { path_display = { "smart" } } end, {})
 
 		-- Continue last telescope search ( "find recent" )
 		vim.keymap.set("n", "<leader>fr", builtin.resume, {})
