@@ -30,7 +30,3 @@ B = [
 	':pipe-to (gh browse -n -c "%{buffer_name}:%{selection_line_start}-%{selection_line_end}" | tr -d "\n" | pbcopy) </dev/null >/dev/null 2>&1 &',
 	':echo "permalink → clipboard: %{buffer_name}:%{selection_line_start}-%{selection_line_end}"',
 ]
-
-# [language-server.harper-ls]
-# command = "harper-ls"
-# args = ["--stdio"]
