@@ -38,3 +38,7 @@ keybind = ctrl+6=text:\x1b[54;5u
 keybind = shift+f11=text: •`_´•f11
 
 keybind = shift+enter=text:\x1b\r
+
+# Per-machine overrides (gitignored), e.g. font-size = 13.5 on Linux,
+# where 1pt is 1.33 logical px vs 1px on macOS
+config-file = ?local
