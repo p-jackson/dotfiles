@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Copy (and print) an agent-friendly file reference, e.g. @src/foo.ts#L10-20
+# Usage: hx-agent-ref <file> <start-line> <end-line>
+# The path is relative to the root of the file's git worktree, or absolute if
+# it isn't in one.
+file="$1" lines="$2"
+# Helix abbreviates $HOME to ~ for files outside its working directory.
+[[ "$file" == "~/"* ]] && file="$HOME/${file:2}"
+[ -f "$file" ] || { echo "no file on disk: $file"; exit; }
+[ "$2" = "$3" ] || lines="$2-$3"
+
+dir=$(cd "$(dirname "$file")" && pwd -P)
+path="$dir/$(basename "$file")"
+root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)
+[ -n "$root" ] && path="${path#"$root"/}"
+
+ref="@$path#L$lines"
+printf '%s' "$ref" | pbcopy
+printf 'copied %s' "$ref"
