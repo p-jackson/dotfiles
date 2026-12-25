@@ -1,0 +1,278 @@
+// https://niri-wm.github.io/niri/Configuration:-Introduction
+
+// Ask clients to drop their own title bars. Restart apps after changing this.
+prefer-no-csd
+
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+spawn-sh-at-startup "noctalia"
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+// Input
+
+input {
+    mod-key "Alt"
+    mod-key-nested "Super"
+
+    touchpad {
+        tap
+        natural-scroll
+    }
+
+    mouse {
+        natural-scroll
+        accel-speed -0.4
+    }
+}
+
+cursor {
+    xcursor-size 72
+    xcursor-theme "Adwaita"
+    hide-when-typing
+}
+
+// Outputs (list with `niri msg outputs`; ignored when not connected)
+
+output "ASUSTek COMPUTER INC PA32QCV TCLMSB010032" {
+    mode "6016x3384@59.992"
+    scale 2
+}
+
+// Layout
+
+layout {
+    gaps 16
+    center-focused-column "never"
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+
+    default-column-width { proportion 0.5; }
+
+    // Fallback colours; noctalia.kdl overrides them when present.
+    focus-ring {
+        width 3
+        active-color "#7fc8ff"
+        inactive-color "#505050"
+    }
+
+    border {
+        off
+    }
+
+    shadow {
+        on
+        softness 30
+        spread 10
+        offset x=0 y=5
+        color "#0007"
+    }
+}
+
+// Workspaces
+
+workspace "terminal"
+workspace "1"
+workspace "2"
+workspace "3"
+workspace "4"
+workspace "music"
+
+// Window rules
+
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+
+// Hide password managers from screen capture.
+window-rule {
+    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    match app-id=r#"^org\.gnome\.World\.Secrets$"#
+    match app-id="1password"
+    block-out-from "screen-capture"
+}
+
+window-rule {
+    match app-id="brave-browser"
+    opacity 0.95
+    background-effect {
+        blur true
+    }
+}
+
+window-rule {
+    match app-id="com.mitchellh.ghostty"
+    background-effect {
+        blur true
+    }
+}
+
+window-rule {
+    match app-id="spotify"
+    open-on-workspace "music"
+    open-maximized true
+}
+
+// Battle.net and its untitled helper window share WoW's app-id, so match on title too.
+window-rule {
+    match app-id="^steam_app_3435837816$" title="^World of Warcraft$"
+    open-fullscreen true
+}
+
+// Battle.net asks for fullscreen itself when it remembers a screen-sized window; deny that.
+window-rule {
+    match app-id="^steam_app_3435837816$" title="^Battle\\.net$"
+    open-fullscreen false
+}
+
+// Wine's fallback system tray window (holds the Battle.net tray icon); keep it out of the way.
+window-rule {
+    match app-id="^steam_app_3435837816$" title="^$"
+    open-focused false
+    default-floating-position x=-108 y=-8 relative-to="bottom-right"
+    opacity 0.0
+    shadow {
+        off
+    }
+    focus-ring {
+        off
+    }
+}
+
+// Mod is Alt (see input above).
+binds {
+    // Apps and session
+    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+Return hotkey-overlay-title="Open a Terminal: ghostty" { spawn "ghostty"; }
+    Alt+Space hotkey-overlay-title="Toggle noctalia launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
+    Super+Space hotkey-overlay-title="Toggle noctalia launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
+    Super+Ctrl+L hotkey-overlay-title="Lock the Screen" { spawn-sh "noctalia msg session lock"; }
+    Mod+Shift+P { power-off-monitors; }
+    Mod+Shift+E { quit; }
+    Ctrl+Alt+Delete { quit; }
+
+    // Escape hatch for apps that inhibit shortcuts (remote desktop, KVM switches).
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+
+    // Screenshots
+    Print { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print { screenshot-window; }
+
+    // Volume, media and brightness
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
+    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    XF86AudioPlay        allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    XF86AudioStop        allow-when-locked=true { spawn-sh "playerctl stop"; }
+    XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }
+    XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+
+    // Focus
+    Mod+O repeat=false { toggle-overview; }
+    Super+Q repeat=false { close-window; }
+
+    Mod+Left  { focus-column-left; }
+    Mod+Down  { focus-window-down; }
+    Mod+Up    { focus-window-up; }
+    Mod+Right { focus-column-right; }
+    Mod+H     { focus-column-left; }
+    Mod+J     { focus-window-down; }
+    Mod+K     { focus-window-up; }
+    Mod+L     { focus-column-right; }
+    Mod+Home  { focus-column-first; }
+    Mod+End   { focus-column-last; }
+
+    // Move windows and columns
+    Mod+Super+Left  { move-column-left; }
+    Mod+Super+Down  { move-window-down; }
+    Mod+Super+Up    { move-window-up; }
+    Mod+Super+Right { move-column-right; }
+    Mod+Super+H     { move-column-left; }
+    Mod+Super+J     { move-window-down; }
+    Mod+Super+K     { move-window-up; }
+    Mod+Super+L     { move-column-right; }
+    Mod+Super+Home  { move-column-to-first; }
+    Mod+Super+End   { move-column-to-last; }
+
+    // Named workspaces
+    Mod+Q { focus-workspace "1"; }
+    Mod+W { focus-workspace "2"; }
+    Mod+E { focus-workspace "3"; }
+    Mod+R { focus-workspace "4"; }
+    Mod+T { focus-workspace "terminal"; }
+    Mod+M { focus-workspace "music"; }
+    Mod+Super+Q { move-column-to-workspace "1"; }
+    Mod+Super+W { move-column-to-workspace "2"; }
+    Mod+Super+E { move-column-to-workspace "3"; }
+    Mod+Super+R { move-column-to-workspace "4"; }
+    Mod+Super+T { move-column-to-workspace "terminal"; }
+    Mod+Super+M { move-column-to-workspace "music"; }
+
+    // Relative workspaces
+    Mod+Page_Down       { focus-workspace-down; }
+    Mod+Page_Up         { focus-workspace-up; }
+    Mod+U               { focus-workspace-down; }
+    Mod+I               { focus-workspace-up; }
+    Mod+Ctrl+Page_Down  { move-column-to-workspace-down; }
+    Mod+Ctrl+Page_Up    { move-column-to-workspace-up; }
+    Mod+Ctrl+U          { move-column-to-workspace-down; }
+    Mod+Ctrl+I          { move-column-to-workspace-up; }
+    Mod+Shift+Page_Down { move-workspace-down; }
+    Mod+Shift+Page_Up   { move-workspace-up; }
+    Mod+Shift+U         { move-workspace-down; }
+    Mod+Shift+I         { move-workspace-up; }
+
+    // Mouse wheel; the cooldown stops workspaces flying past.
+    Mod+WheelScrollDown      cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp        cooldown-ms=150 { focus-workspace-up; }
+    Mod+Ctrl+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
+    Mod+Ctrl+WheelScrollUp   cooldown-ms=150 { move-column-to-workspace-up; }
+
+    Mod+WheelScrollRight           { focus-column-right; }
+    Mod+WheelScrollLeft            { focus-column-left; }
+    Mod+Ctrl+WheelScrollRight      { move-column-right; }
+    Mod+Ctrl+WheelScrollLeft       { move-column-left; }
+    Mod+Shift+WheelScrollDown      { focus-column-right; }
+    Mod+Shift+WheelScrollUp        { focus-column-left; }
+    Mod+Ctrl+Shift+WheelScrollDown { move-column-right; }
+    Mod+Ctrl+Shift+WheelScrollUp   { move-column-left; }
+
+    // Stack windows into columns
+    Mod+BracketLeft  { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+Comma        { consume-window-into-column; }
+    Mod+Period       { expel-window-from-column; }
+
+    // Sizing
+    Mod+Shift+S      { switch-preset-column-width; }
+    Mod+Ctrl+Shift+R { switch-preset-window-height; }
+    Mod+Ctrl+R       { reset-window-height; }
+    Mod+F            { maximize-column; }
+    Mod+Shift+F      { fullscreen-window; }
+    Mod+Ctrl+F       { expand-column-to-available-width; }
+    Mod+C            { center-column; }
+    Mod+Ctrl+C       { center-visible-columns; }
+    Mod+Minus        { set-column-width "-10%"; }
+    Mod+Equal        { set-column-width "+10%"; }
+    Mod+Shift+Minus  { set-window-height "-10%"; }
+    Mod+Shift+Equal  { set-window-height "+10%"; }
+
+    // Floating
+    Mod+V       { toggle-window-floating; }
+    Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+}
+
+// Theme colours generated by noctalia, so absent on a fresh install.
+// Keep this last so it overrides the colours above.
+include optional=true "noctalia.kdl"
