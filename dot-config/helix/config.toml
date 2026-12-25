@@ -1,4 +1,4 @@
-theme = "gruvbox"
+theme = "monokai_pro_transparent"
 
 [editor]
 line-number = "relative"

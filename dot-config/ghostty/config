@@ -7,7 +7,7 @@ font-feature = ss19
 font-feature = ss20
 font-thicken = true
 
-theme = light:Gruvbox Light,dark:Gruvbox Dark
+theme = Monokai Pro
 background-opacity = 0.95
 #$background-blur = macos-glass-regular
 window-padding-x = 8
