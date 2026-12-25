@@ -1,1 +1,2 @@
+$include /etc/inputrc
 "\C-f": reverse-search-history
