@@ -14,3 +14,10 @@ auto_switch = false
 prefix = "ctrl+s"
 navigate_workspace_up = "ctrl+p"
 navigate_workspace_down = "ctrl+n"
+
+# Toggle to the previously focused workspace (history kept by the
+# local.last-workspace plugin in dot-config/herdr-plugins/).
+[[keys.command]]
+key = "prefix+semicolon"
+type = "shell"
+command = "~/bin/herdr-last-workspace"

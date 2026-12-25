@@ -1,0 +1,10 @@
+id = "local.last-workspace"
+name = "Last workspace"
+version = "0.1.0"
+min_herdr_version = "0.9.0"
+description = "Track workspace focus history so a key can toggle to the previous workspace"
+platforms = ["macos", "linux"]
+
+[[events]]
+on = "workspace.focused"
+command = ["./record.sh"]

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Toggle to the previously focused herdr workspace (prefix+;). History is kept
+# by the local.last-workspace plugin in dot-config/herdr-plugins/last-workspace.
+state="${XDG_STATE_HOME:-$HOME/.local/state}/herdr/plugins/local.last-workspace"
+prev=$(cat "$state/previous" 2>/dev/null)
+[ -n "$prev" ] || exit 0
+"${HERDR_BIN_PATH:-herdr}" workspace focus "$prev" >/dev/null

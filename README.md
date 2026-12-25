@@ -20,6 +20,9 @@ $ cd ~/dev/dotfiles
 $ stow . -t ~ --dotfiles
 $ source ~/.zshrc
 
+# Herdr plugins (prefix+; toggles to the last workspace)
+$ herdr plugin link ~/dev/dotfiles/dot-config/herdr-plugins/last-workspace
+
 # Window manager setup
 $ rift service install
 $ rift service start
