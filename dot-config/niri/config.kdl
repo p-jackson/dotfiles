@@ -75,15 +75,6 @@ layout {
     }
 }
 
-// Workspaces
-
-workspace "terminal"
-workspace "1"
-workspace "2"
-workspace "3"
-workspace "4"
-workspace "music"
-
 // Window rules
 
 window-rule {
@@ -112,12 +103,6 @@ window-rule {
     background-effect {
         blur true
     }
-}
-
-window-rule {
-    match app-id="spotify"
-    open-on-workspace "music"
-    open-maximized true
 }
 
 // Battle.net and its untitled helper window share WoW's app-id, so match on title too.
@@ -205,19 +190,23 @@ binds {
     Mod+Super+Home  { move-column-to-first; }
     Mod+Super+End   { move-column-to-last; }
 
-    // Named workspaces
-    Mod+Q { focus-workspace "1"; }
-    Mod+W { focus-workspace "2"; }
-    Mod+E { focus-workspace "3"; }
-    Mod+R { focus-workspace "4"; }
-    Mod+T { focus-workspace "terminal"; }
-    Mod+M { focus-workspace "music"; }
-    Mod+Super+Q { move-column-to-workspace "1"; }
-    Mod+Super+W { move-column-to-workspace "2"; }
-    Mod+Super+E { move-column-to-workspace "3"; }
-    Mod+Super+R { move-column-to-workspace "4"; }
-    Mod+Super+T { move-column-to-workspace "terminal"; }
-    Mod+Super+M { move-column-to-workspace "music"; }
+    // Workspaces by position; past the end goes to the last (empty) one
+    Mod+Q { focus-workspace 1; }
+    Mod+W { focus-workspace 2; }
+    Mod+E { focus-workspace 3; }
+    Mod+R { focus-workspace 4; }
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+Super+Q { move-column-to-workspace 1; }
+    Mod+Super+W { move-column-to-workspace 2; }
+    Mod+Super+E { move-column-to-workspace 3; }
+    Mod+Super+R { move-column-to-workspace 4; }
+    Mod+Ctrl+1 { move-column-to-workspace 1; }
+    Mod+Ctrl+2 { move-column-to-workspace 2; }
+    Mod+Ctrl+3 { move-column-to-workspace 3; }
+    Mod+Ctrl+4 { move-column-to-workspace 4; }
 
     // Relative workspaces
     Mod+Page_Down       { focus-workspace-down; }
