@@ -41,6 +41,17 @@ command = "zsh"
 width = "55%"
 height = "65%"
 
+# Create a worktree in a popup, then close it and switch to the new workspace.
+# zsh -i gives the same PATH as the popup shell; on failure, wait so the error
+# can be read.
+[[keys.command]]
+key = "prefix+ctrl+p"
+type = "popup"
+command = "zsh -ic '~/bin/hworktree --focus || read -sk \"?Failed. Press any key to close.\"'"
+width = "55%"
+height = "65%"
+description = "new worktree"
+
 # ctrl+q/w/e/r jump to tabs 1-4 (like tmux). switch_tab only accepts 1..9
 # patterns, so these go through bin/herdr-tab.
 [[keys.command]]

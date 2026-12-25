@@ -1,0 +1,319 @@
+#!/usr/bin/env rust-script
+//! ```cargo
+//! [dependencies]
+//! inquire = "0.7"
+//! clap = { version = "4.5", features = ["derive"] }
+//! regex = "1"
+//! rand = "0.8"
+//! serde_json = "1"
+//! ```
+
+// Herdr flavour of cworktree: creates a Calypso worktree as a herdr workspace
+// (linked to the trunk workspace) with ai / code / git / serve tabs.
+
+use clap::{Parser, Subcommand};
+use inquire::{InquireError, Select, Text};
+use rand::Rng;
+use regex::Regex;
+use serde_json::Value;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{exit, Command};
+
+#[derive(Parser)]
+#[command(name = "hworktree")]
+struct Cli {
+    /// Switch to the new workspace once it is ready
+    #[arg(long, global = true)]
+    focus: bool,
+    #[command(subcommand)]
+    command: Option<Commands>,
+}
+
+#[derive(Subcommand)]
+enum Commands {
+    /// New branch from trunk
+    Trunk { branch_name: String },
+    /// Stack new branch on current branch
+    Stack { branch_name: String },
+    /// Checkout PR by number (or PR URL)
+    Pr { pr_number: String },
+}
+
+enum Mode {
+    Trunk(String),
+    Stack(String),
+    Pr(String),
+}
+
+fn prompt_text(label: &str) -> String {
+    match Text::new(label).prompt() {
+        Ok(v) => v,
+        Err(InquireError::OperationInterrupted) | Err(InquireError::OperationCanceled) => exit(0),
+        Err(e) => {
+            eprintln!("Error: {}", e);
+            exit(1);
+        }
+    }
+}
+
+/// Run a herdr CLI command and return its parsed JSON response.
+fn herdr(args: &[&str]) -> Value {
+    let output = Command::new("herdr")
+        .args(args)
+        .output()
+        .unwrap_or_else(|e| {
+            eprintln!("Failed to run herdr: {}", e);
+            exit(1);
+        });
+    if !output.status.success() {
+        eprintln!(
+            "herdr {} failed:\n{}",
+            args.join(" "),
+            String::from_utf8_lossy(&output.stderr).trim()
+        );
+        exit(1);
+    }
+    // Some commands (e.g. `pane run`) print nothing on success.
+    if output.stdout.iter().all(u8::is_ascii_whitespace) {
+        return Value::Null;
+    }
+    serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
+        eprintln!("Could not parse herdr output for `{}`: {}", args.join(" "), e);
+        exit(1);
+    })
+}
+
+fn json_str<'a>(v: &'a Value, ptr: &str) -> &'a str {
+    v.pointer(ptr).and_then(Value::as_str).unwrap_or_else(|| {
+        eprintln!("herdr response missing {}: {}", ptr, v);
+        exit(1);
+    })
+}
+
+fn git(dir: &Path, args: &[&str]) -> bool {
+    Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args(args)
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
+}
+
+fn copy_if_exists(src_root: &Path, dst_root: &Path, rel: &str) {
+    let src = src_root.join(rel);
+    if !src.exists() {
+        return;
+    }
+    let dst = dst_root.join(rel);
+    if let Some(parent) = dst.parent() {
+        fs::create_dir_all(parent).expect("Failed to create directory");
+    }
+    fs::copy(&src, &dst).unwrap_or_else(|e| panic!("Failed to copy {}: {}", rel, e));
+}
+
+fn main() {
+    let home = std::env::var("HOME").unwrap();
+    let container_path = PathBuf::from(&home).join("dev").join("wp-calypso");
+    let calypso_root = container_path.join("trunk");
+    let calypso_root_str = calypso_root.to_str().unwrap();
+
+    let cli = Cli::parse();
+    let mode = match cli.command {
+        Some(Commands::Trunk { branch_name }) => Mode::Trunk(branch_name),
+        Some(Commands::Stack { branch_name }) => Mode::Stack(branch_name),
+        Some(Commands::Pr { pr_number }) => Mode::Pr(pr_number),
+        None => {
+            let options = vec![
+                "New branch from trunk",
+                "Stack on current branch",
+                "Checkout PR by number (or PR URL)",
+            ];
+            let selection = match Select::new("How to create branch?", options).prompt() {
+                Ok(s) => s,
+                Err(InquireError::OperationInterrupted)
+                | Err(InquireError::OperationCanceled) => exit(0),
+                Err(e) => {
+                    eprintln!("Error: {}", e);
+                    exit(1);
+                }
+            };
+            match selection {
+                "New branch from trunk" => Mode::Trunk(prompt_text("Branch name:")),
+                "Stack on current branch" => Mode::Stack(prompt_text("Branch name:")),
+                _ => Mode::Pr(prompt_text("PR number:")),
+            }
+        }
+    };
+
+    if let Mode::Trunk(b) | Mode::Stack(b) = &mode {
+        if b == "trunk" {
+            eprintln!("Cannot use 'trunk' as a worktree branch name (reserved for main checkout)");
+            exit(1);
+        }
+    }
+
+    let (branch_name, worktree_path, created) = match &mode {
+        Mode::Trunk(branch_name) | Mode::Stack(branch_name) => {
+            let base = if let Mode::Stack(_) = mode {
+                // Stack on whatever is checked out in the current directory
+                // (branch name if on one, otherwise the commit).
+                let out = Command::new("git")
+                    .args(["rev-parse", "--abbrev-ref", "HEAD"])
+                    .output()
+                    .expect("Failed to run git");
+                let head = String::from_utf8_lossy(&out.stdout).trim().to_string();
+                if !out.status.success() || head.is_empty() {
+                    eprintln!("Not in a git repository");
+                    exit(1);
+                }
+                if head == "HEAD" {
+                    let out = Command::new("git")
+                        .args(["rev-parse", "HEAD"])
+                        .output()
+                        .expect("Failed to run git");
+                    String::from_utf8_lossy(&out.stdout).trim().to_string()
+                } else {
+                    head
+                }
+            } else {
+                "trunk".to_string()
+            };
+
+            let worktree_path = container_path.join(branch_name);
+            let created = herdr(&[
+                "worktree",
+                "create",
+                "--cwd",
+                calypso_root_str,
+                "--branch",
+                branch_name,
+                "--base",
+                &base,
+                "--path",
+                worktree_path.to_str().unwrap(),
+                "--label",
+                branch_name,
+                "--no-focus",
+            ]);
+            (branch_name.clone(), worktree_path, created)
+        }
+        Mode::Pr(pr_input) => {
+            // Input may be a number or a URL like .../pull/12345/changes
+            let pr_num = if pr_input.parse::<u64>().is_ok() {
+                pr_input.clone()
+            } else {
+                match Regex::new(r"/pull/(\d+)").unwrap().captures(pr_input) {
+                    Some(caps) => caps[1].to_string(),
+                    None => {
+                        eprintln!("Could not extract PR number from: {}", pr_input);
+                        exit(1);
+                    }
+                }
+            };
+
+            let output = Command::new("gh")
+                .args(["pr", "view", pr_input, "--json", "headRefName", "-q", ".headRefName"])
+                .current_dir(&calypso_root)
+                .output()
+                .expect("Failed to get PR branch name");
+            if !output.status.success() {
+                eprintln!("Failed to fetch PR info");
+                exit(1);
+            }
+            let branch_name = String::from_utf8_lossy(&output.stdout).trim().to_string();
+            if branch_name == "trunk" {
+                eprintln!("Cannot use 'trunk' as a worktree branch name (reserved for main checkout)");
+                exit(1);
+            }
+            let worktree_path = container_path.join(&branch_name);
+
+            if !git(
+                &calypso_root,
+                &["fetch", "origin", &format!("pull/{}/head:{}", pr_num, branch_name)],
+            ) {
+                eprintln!("Failed to fetch PR");
+                exit(1);
+            }
+
+            // herdr's `worktree create` always makes a new branch, so check out
+            // the fetched branch with git and have herdr open the result.
+            if !git(
+                &calypso_root,
+                &["worktree", "add", worktree_path.to_str().unwrap(), &branch_name],
+            ) {
+                eprintln!("Failed to create worktree for PR");
+                exit(1);
+            }
+
+            // Set upstream so the branch is ready to push (fetch via pull/N/head
+            // leaves no tracking config). Assumes a same-repo PR branch on origin.
+            git(&calypso_root, &["config", &format!("branch.{}.remote", branch_name), "origin"]);
+            git(
+                &calypso_root,
+                &[
+                    "config",
+                    &format!("branch.{}.merge", branch_name),
+                    &format!("refs/heads/{}", branch_name),
+                ],
+            );
+
+            let created = herdr(&[
+                "worktree",
+                "open",
+                "--cwd",
+                calypso_root_str,
+                "--path",
+                worktree_path.to_str().unwrap(),
+                "--label",
+                &branch_name,
+                "--no-focus",
+            ]);
+            (branch_name, worktree_path, created)
+        }
+    };
+
+    // Local files that aren't tracked but each checkout needs
+    for rel in [
+        ".claude/settings.local.json",
+        ".helix/languages.toml",
+        "CLAUDE.local.md",
+        "packages/calypso-e2e/src/secrets/decrypted-secrets.json",
+    ] {
+        copy_if_exists(&calypso_root, &worktree_path, rel);
+    }
+
+    let port: u16 = rand::thread_rng().gen_range(1000..=2000);
+    fs::write(worktree_path.join(".env"), format!("PORT={}\n", port))
+        .expect("Failed to write .env");
+
+    // Tabs. The worktree workspace comes with one tab, which becomes "ai".
+    let workspace_id = json_str(&created, "/result/workspace/workspace_id").to_string();
+    let ai_tab = json_str(&created, "/result/tab/tab_id").to_string();
+    let ai_pane = json_str(&created, "/result/root_pane/pane_id").to_string();
+    herdr(&["tab", "rename", &ai_tab, "ai"]);
+    herdr(&["pane", "run", &ai_pane, "nvm use && claude"]);
+
+    let wt = worktree_path.to_str().unwrap();
+    // yarn install only runs in serve, so it never races with another install.
+    for (label, cmd) in [
+        ("code", "nvm use && hx"),
+        ("git", "nvm use && lazygit"),
+        ("serve", "nvm use && yarn && yarn start:vite"),
+    ] {
+        let tab = herdr(&[
+            "tab", "create", "--workspace", &workspace_id, "--cwd", wt, "--label", label, "--no-focus",
+        ]);
+        herdr(&["pane", "run", json_str(&tab, "/result/root_pane/pane_id"), cmd]);
+    }
+
+    // The other tabs were created unfocused, so the workspace opens on ai.
+    println!("Created workspace '{}' at {}", branch_name, wt);
+
+    // Opt-in, as an interactive popup shell would stay open over the new
+    // workspace. The prefix+ctrl+p popup closes as soon as we exit.
+    if cli.focus {
+        herdr(&["workspace", "focus", &workspace_id]);
+    }
+}
