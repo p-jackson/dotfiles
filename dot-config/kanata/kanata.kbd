@@ -1,5 +1,6 @@
 (defcfg
 	process-unmapped-keys yes
+	concurrent-tap-hold yes
 	macos-dev-names-include (
 		"Apple Internal Keyboard / Trackpad"
 		"Karabiner DriverKit VirtualHIDKeyboard 1.8.0"
@@ -17,8 +18,8 @@
 )
 
 (defsrc
-	caps
-	a s d f
+	caps f12
+	a s d f g
 	j k l ;
 )
 
@@ -31,10 +32,18 @@
 	k-mod (tap-hold-release $tap-timeout $hold-timeout k lmet)
 	l-mod (tap-hold-release $tap-timeout $hold-timeout l ralt)
 	;-mod (tap-hold-release $tap-timeout $hold-timeout ; rctl)
+	to-gaming (layer-switch gaming)
+	to-base (layer-switch base)
 )
 
 (deflayer base
-	lctl
-	@a-mod @s-mod @d-mod @f-mod
+	lctl @to-gaming
+	@a-mod @s-mod @d-mod @f-mod _
 	@j-mod @k-mod @l-mod @;-mod
+)
+
+(deflayer gaming
+	lctl @to-base
+	a s d f g
+	j k l ;
 )
