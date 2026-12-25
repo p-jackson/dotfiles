@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Focus the $1th tab, by visual position, in the active herdr workspace (for
+# ctrl+q/w/e/r bindings). Uses list order, as a tab's .number is fixed at creation.
+n="$1"
+ws="${HERDR_ACTIVE_WORKSPACE_ID:-$HERDR_WORKSPACE_ID}"
+[ -z "$n" ] || [ -z "$ws" ] && exit 1
+herdr="${HERDR_BIN_PATH:-herdr}"
+tab=$("$herdr" tab list --workspace "$ws" | jq -r --argjson n "$n" '.result.tabs[$n - 1].tab_id // empty')
+[ -n "$tab" ] && "$herdr" tab focus "$tab" >/dev/null

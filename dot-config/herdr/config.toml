@@ -5,15 +5,26 @@ delivery = "terminal"
 
 [ui]
 status_indicators = "dots"
+# Port badge from the active pane's .env (same script as the tmux status bar)
+tab_bar_right = [
+  { type = "command", command = "~/bin/tmux-port.sh \"$PWD\"", interval_seconds = 2, timeout_seconds = 1 },
+]
 
 [theme]
 name = "gruvbox"
 auto_switch = false
 
+# Make the active workspace/agent row in the sidebar stand out more than
+# gruvbox's default (between gruvbox bg1 and bg2).
+[theme.custom]
+active_row_bg = "#45403d"
+selection_bg = "#32302f"
+
 [keys]
 prefix = "ctrl+s"
 navigate_workspace_up = "ctrl+p"
 navigate_workspace_down = "ctrl+n"
+goto = ["prefix+g", "prefix+ctrl+j"]
 
 # Toggle to the previously focused workspace (history kept by the
 # local.last-workspace plugin in dot-config/herdr-plugins/).
@@ -21,3 +32,33 @@ navigate_workspace_down = "ctrl+n"
 key = "prefix+semicolon"
 type = "shell"
 command = "~/bin/herdr-last-workspace"
+
+# Quick popup shell (like tmux `prefix p`)
+[[keys.command]]
+key = "prefix+p"
+type = "popup"
+command = "zsh"
+width = "55%"
+height = "65%"
+
+# ctrl+q/w/e/r jump to tabs 1-4 (like tmux). switch_tab only accepts 1..9
+# patterns, so these go through bin/herdr-tab.
+[[keys.command]]
+key = "ctrl+q"
+type = "shell"
+command = "~/bin/herdr-tab 1"
+
+[[keys.command]]
+key = "ctrl+w"
+type = "shell"
+command = "~/bin/herdr-tab 2"
+
+[[keys.command]]
+key = "ctrl+e"
+type = "shell"
+command = "~/bin/herdr-tab 3"
+
+[[keys.command]]
+key = "ctrl+r"
+type = "shell"
+command = "~/bin/herdr-tab 4"
