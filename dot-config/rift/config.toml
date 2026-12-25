@@ -51,7 +51,7 @@ default_orientation = "perpendicular"
 
 # Space between windows and screen edges.
 [settings.layout.gaps.outer]
-top = 12
+top = 1
 left = 11
 bottom = 11 
 right = 11
@@ -62,8 +62,8 @@ horizontal = 12
 vertical = 12
 
 # Built-in MacBook display override.
-[settings.layout.gaps.per_display."37D8832A-2D66-02CA-B9F7-8F30A301B230".outer]
-top = 11
+[settings.layout.gaps.per_display."000358A4-1408-C01C-0000-0000EBF73FE3".outer]
+top = 2
 left = 11
 bottom = 11 
 right = 11
@@ -128,46 +128,30 @@ comb1 = "Alt + Cmd"
 "comb1 + K" = { move_node = "up" }
 "comb1 + L" = { move_node = "right" }
 
-# Some spaces are bound to launch and app, and automatically focus the workspacespace
-# "Alt + `" = { switch_to_workspace = 0 }
-# "Alt + 1" = { switch_to_workspace = 1 }
-# "Alt + 2" = { switch_to_workspace = 2 }
-# "Alt + 3" = { switch_to_workspace = 3 }
-# "Alt + 4" = { switch_to_workspace = 4 }
-# relearning: q/w/e/r = 1/2/3/4
+# Some spaces are bound to launch and app, and automatically focus the workspace.
+# These just switch workspace.
 "Alt + Q" = { switch_to_workspace = 1 }
 "Alt + W" = { switch_to_workspace = 2 }
 "Alt + E" = { switch_to_workspace = 3 }
 "Alt + R" = { switch_to_workspace = 4 }
-# "Alt + m" = { switch_to_workspace = 5 }
-# "Alt + p" = { switch_to_workspace = 6 }
-# "Alt + s" = { switch_to_workspace = 7 }
 
 "comb1 + `" = { move_window_to_workspace = 0 }
-"comb1 + 3" = { move_window_to_workspace = 3 }
-"comb1 + 4" = { move_window_to_workspace = 4 }
-# relearning: t/q/w/e/r = `/1/2/3/4
 "comb1 + T" = { move_window_to_workspace = 0 }
 "comb1 + Q" = { move_window_to_workspace = 1 }
 "comb1 + W" = { move_window_to_workspace = 2 }
 "comb1 + E" = { move_window_to_workspace = 3 }
 "comb1 + R" = { move_window_to_workspace = 4 }
-"comb1 + m" = { move_window_to_workspace = 5 }
-# "comb1 + p" = { move_window_to_workspace = 6 }
+"comb1 + 1" = { move_window_to_workspace = 5 }
 "comb1 + 2" = { move_window_to_workspace = 6 }
-# "comb1 + s" = { move_window_to_workspace = 7 }
-"comb1 + 1" = { move_window_to_workspace = 7 }
 
 "Alt + Cmd + Shift + Left" = { join_window = "left" }
 "Alt + Cmd + Shift + Right" = { join_window = "right" }
 "Alt + Cmd + Shift + Up" = { join_window = "up" }
 "Alt + Cmd + Shift + Down" = { join_window = "down" }
-# relearning: hjkl = arrow keys
 "Alt + Cmd + Shift + H" = { join_window = "left" }
 "Alt + Cmd + Shift + L" = { join_window = "right" }
 "Alt + Cmd + Shift + K" = { join_window = "up" }
 "Alt + Cmd + Shift + J" = { join_window = "down" }
-# "Alt + Comma" = "toggle_stack"
 "Alt + Shift + Comma" = "toggle_stack"
 "Alt + Slash" = "toggle_orientation"
 "Alt + Ctrl + E" = "unjoin_windows"
@@ -180,11 +164,10 @@ comb1 = "Alt + Cmd"
 "Alt + Cmd + Equal" = "resize_window_grow"
 "Alt + Cmd + Minus" = "resize_window_shrink"
 
-# "Alt + C" = { "exec" = ["/bin/bash", "-c", "open -a Calendar"] }
 "Alt + G" = { "exec" = ["/bin/bash", "-c", "open -a LibreChat"] }
 "Alt + 1" = { "exec" = ["/bin/bash", "-c", "open -a Spotify && rift-cli execute workspace switch 5"] }
 "Alt + `" = { "exec" = ["/bin/bash", "-c", "open -a Ghostty && rift-cli execute workspace switch 0"] }
-"Alt + T" = { "exec" = ["/bin/bash", "-c", "open -a Ghostty && rift-cli execute workspace switch 0"] } # relearning: t = `
+"Alt + T" = { "exec" = ["/bin/bash", "-c", "open -a Ghostty && rift-cli execute workspace switch 0"] }
 "Alt + Tab" = { "exec" = ["/bin/bash", "-c", "open -a Slack && rift-cli execute workspace switch 7"] }
 "Alt + 2" = { "exec" = ["/bin/bash", "-c", "open -a Linear && rift-cli execute workspace switch 6"] }
 
