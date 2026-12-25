@@ -12,8 +12,7 @@ $ brew install --cask sf-symbols
 $ brew install --cask font-cascadia-code
 
 # Create config home ourselves so that it's not "owned" by stow
-$ mkdir ~/.config
-$ mkdir ~/.config/herdr
+$ mkdir -p ~/.config/herdr ~/.config/noctalia/palettes
 
 # Link our dotfiles into place using stow
 $ cd ~/dev/dotfiles
